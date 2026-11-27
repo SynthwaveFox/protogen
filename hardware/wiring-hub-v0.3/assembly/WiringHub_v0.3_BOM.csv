@@ -1,0 +1,8 @@
+Designator,Quantity,Value / MPN,Manufacturer,Footprint,Description
+U1,1,SN74AHCT245PWR,Texas Instruments,TSSOP-20 (PW),"8-bit bus transceiver, 3.3V to 5V level shift"
+U2,1,SN74AHCT374PWR,Texas Instruments,TSSOP-20 (PW),"octal D flip-flop, latches row address"
+U3,1,SN74AHCT08PWR,Texas Instruments,TSSOP-14 (PW),quad 2-input AND gate
+"C2,C3,C4",3,0.1uF 10V X7R,any,0603,decoupling
+C5,1,10uF 10V X7R,any,0805,decoupling
+D1,1,MBR0520LT1G,onsemi,SOD-123,"Schottky 20V 0.5A, feeds Teensy VIN"
+R1,1,47k 1%,any,0603,APA102 buffer enable pull-up

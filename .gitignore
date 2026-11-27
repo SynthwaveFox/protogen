@@ -1,0 +1,16 @@
+# KiCad
+*-backups/
+.history/
+fp-info-cache
+*.kicad_prl.lck
+*.lck
+_autosave-*
+*.dsn
+logs/
+# ProtoSim build output and saved settings
+tools/ProtoSim/protosim
+tools/ProtoSim/protosim_eeprom.bin
+# Python / OS
+__pycache__/
+.DS_Store
+Thumbs.db
