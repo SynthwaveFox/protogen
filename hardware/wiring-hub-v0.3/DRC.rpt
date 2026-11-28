@@ -1,0 +1,102 @@
+** Drc report for WiringHub.kicad_pcb **
+** Created on 2026-11-27T22:49:45 **
+** Report includes: Errors, Warnings **
+
+** Found 27 DRC violations **
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; 3 spokes connected to isolated island)
+    Local override; error
+    @(0.4000 mm, 0.4000 mm): Zone 'GND pour' [/GND] on F.Cu, priority 0
+    @(19.2400 mm, 33.0000 mm): PTH pad 7 [/GND] of J10
+[lib_footprint_mismatch]: Footprint 'TSSOP-20_4.4x6.5mm_P0.65mm' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(53.0000 mm, 9.5000 mm): Footprint U1
+[lib_footprint_mismatch]: Footprint 'C_0805_2012Metric' does not match copy in library 'Capacitor_SMD'
+    Local override; warning
+    @(46.0000 mm, 16.0000 mm): Footprint C5
+[lib_footprint_mismatch]: Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'
+    Local override; warning
+    @(58.5000 mm, 27.0000 mm): Footprint C3
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x06_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(84.5000 mm, 34.0000 mm): Footprint J1
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x14_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(3.2000 mm, 3.2000 mm): Footprint J16
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x03_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(33.0000 mm, 33.0000 mm): Footprint J13
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x04_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(28.0000 mm, 42.0000 mm): Footprint J12
+[lib_footprint_mismatch]: Footprint 'TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal' does not match copy in library 'TerminalBlock_Phoenix'
+    Local override; warning
+    @(35.0000 mm, 58.5000 mm): Footprint J5
+[lib_footprint_mismatch]: Footprint 'TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal' does not match copy in library 'TerminalBlock_Phoenix'
+    Local override; warning
+    @(45.5000 mm, 58.5000 mm): Footprint J6
+[lib_footprint_mismatch]: Footprint 'PinSocket_1x14_P2.54mm_Vertical' does not match copy in library 'Connector_PinSocket_2.54mm'
+    Local override; warning
+    @(3.2000 mm, 7.2000 mm): Footprint J14
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x03_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(24.0000 mm, 33.0000 mm): Footprint J9
+[lib_footprint_mismatch]: Footprint 'TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal' does not match copy in library 'TerminalBlock_Phoenix'
+    Local override; warning
+    @(24.5000 mm, 58.5000 mm): Footprint J3
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x14_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(3.2000 mm, 26.4400 mm): Footprint J17
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x04_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(49.0000 mm, 33.0000 mm): Footprint J19
+[lib_footprint_mismatch]: Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'
+    Local override; warning
+    @(58.5000 mm, 5.0000 mm): Footprint C2
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(42.0000 mm, 33.0000 mm): Footprint J11
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x04_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(16.0000 mm, 42.0000 mm): Footprint J8
+[lib_footprint_mismatch]: Footprint 'CP_Radial_D8.0mm_P3.50mm' does not match copy in library 'Capacitor_THT'
+    Local override; warning
+    @(3.6000 mm, 53.0000 mm): Footprint C1
+[lib_footprint_mismatch]: Footprint 'TSSOP-20_4.4x6.5mm_P0.65mm' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(53.0000 mm, 22.5000 mm): Footprint U2
+[lib_footprint_mismatch]: Footprint 'PinSocket_1x14_P2.54mm_Vertical' does not match copy in library 'Connector_PinSocket_2.54mm'
+    Local override; warning
+    @(3.2000 mm, 22.4400 mm): Footprint J15
+[lib_footprint_mismatch]: Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'
+    Local override; warning
+    @(65.0000 mm, 9.5000 mm): Footprint C4
+[lib_footprint_mismatch]: Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'
+    Local override; warning
+    @(65.0000 mm, 23.0000 mm): Footprint R1
+[lib_footprint_mismatch]: Footprint 'TSSOP-14_4.4x5mm_P0.65mm' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(65.0000 mm, 16.0000 mm): Footprint U3
+[lib_footprint_mismatch]: Footprint 'TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal' does not match copy in library 'TerminalBlock_Phoenix'
+    Local override; warning
+    @(14.0000 mm, 58.5000 mm): Footprint J2
+[lib_footprint_mismatch]: Footprint 'PinHeader_1x07_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'
+    Local override; warning
+    @(4.0000 mm, 33.0000 mm): Footprint J10
+[lib_footprint_mismatch]: Footprint 'IDC-Header_2x08_P2.54mm_Vertical' does not match copy in library 'Connector_IDC'
+    Local override; warning
+    @(78.0000 mm, 6.5000 mm): Footprint J18
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - PTH inside courtyard
+    - NPTH inside courtyard
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

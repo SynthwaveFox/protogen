@@ -18,7 +18,8 @@ EDGE = 1.0
 for x0, y0, x1, y1 in [(0, 0, W, EDGE), (0, H - EDGE, W, H), (0, 0, EDGE, H), (W - EDGE, 0, W, H)]:
     k = pcbnew.ZONE(b); k.SetIsRuleArea(True); k.SetDoNotAllowTracks(True); k.SetDoNotAllowVias(True)
     k.SetDoNotAllowCopperPour(False); k.SetDoNotAllowPads(False); k.SetDoNotAllowFootprints(False)
-    k.SetLayerSet(pcbnew.LSET.AllCuMask()); k.SetZoneName("edge keepout")
+    ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu)
+    k.SetLayerSet(ls); k.SetZoneName("edge keepout")
     o = k.Outline(); o.NewOutline()
     for x, y in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]: o.Append(mm(x), mm(y))
     b.Add(k)
@@ -80,6 +81,8 @@ for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     for x, y in [(0.4, 0.4), (W - 0.4, 0.4), (W - 0.4, H - 0.4), (0.4, H - 0.4)]: o.Append(mm(x), mm(y))
     z.SetLocalClearance(mm(0.3)); z.SetMinThickness(mm(0.25)); z.SetZoneName("GND pour")
     z.SetThermalReliefSpokeWidth(mm(0.4)); z.SetThermalReliefGap(mm(0.3))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)   # thermals on through-hole pads, solid on the small SMD pads
+    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     b.Add(z)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.BuildConnectivity()

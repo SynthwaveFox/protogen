@@ -9,7 +9,7 @@ settings hard-wired, so SmartMatrix and ProtoFace run unchanged:
   JP4 default: Teensy 7 -> panel clock buffer       JP5 open: Teensy VIN fed from 5V through D1
   JP1 open, R1 47k fitted: APA102 buffers always on  C5 (optional bulk cap): replaced by the 470uF C1
 The Teensy plugs into two 1x14 sockets. Every Teensy pin is also brought out to a spare
-1x14 row beside it (like the shield's expansion rows). Pins the panel uses are underlined.
+1x14 row beside it (like the shield's expansion rows). Pins the panel uses are marked with a line.
 """
 import re, uuid, json
 import pcbnew
@@ -34,7 +34,7 @@ TOP_NETS = ["VIN", "GND", "+3V3", "P23", "P22", "P21", "P20", "SCL", "SDA", "P17
 TOP_LBL  = ["VIN", "G", "3V3", "23", "22", "21", "20", "19", "18", "17", "16", "15", "14", "13"]
 BOT_NETS = ["GND", "RX_D0", "RX_D1", "B_OE", "B_LAT", "RX_D2", "RX_D3", "B_R1", "B_CLK", "P8", "B_G1", "B_B1", "B_G2", "B_R2"]
 BOT_LBL  = ["G", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
-PANEL_PINS = {"13", "2", "3", "6", "7", "9", "10", "11", "12"}   # used by SmartMatrix: underlined on the board
+PANEL_PINS = {"13", "2", "3", "6", "7", "9", "10", "11", "12"}   # used by SmartMatrix: marked with a line on the board
 
 # ---------- shield chips (pin 1..N) ----------
 U1_NETS = ["VIN", "VIN", "B_R2", "B_B2", "B_R1", "B_G1", "B_B1", "B_G2", "B_LAT", "GND",          # 74AHCT245
@@ -206,7 +206,7 @@ notes = [
     "U1 74AHCT245 lifts the Teensy's 3.3V panel signals to 5V. U2 74AHCT374 latches row address A-E from the data lines.",
     "U3 74AHCT08: gate 1 = panel OE, gate 2 = panel CLK (Teensy 7), gates 3/4 = APA102 buffers (Teensy 4/5, enabled by R1).",
     "D1 feeds Teensy VIN and the chips from +5V, and stops USB power flowing back into the panels.",
-    "J14/J15 = Teensy sockets (USB toward the board edge). J16/J17 = spare rows: every Teensy pin, panel pins underlined.",
+    "J14/J15 = Teensy sockets (USB toward the board edge). J16/J17 = spare rows: every Teensy pin, panel pins marked with a line.",
     "Peripherals as v0.2: SDA 18, SCL 19, MIC 14, BTN 16, BOOP 15, receiver D0..D3 = 0, 1, 4, 5. Free: 8, 17, 20, 21, 22, 23.",
 ]
 for i, n in enumerate(notes):
@@ -277,8 +277,11 @@ for ref, val, lib_id, fp_id, pnets, _sp, (bx, by), rot in PARTS:
     if ref[0] in "UCDR" and lib != "Capacitor_THT":    # small SMD parts: keep the ref, it is what the assembly drawing uses
         continue
     if ref.startswith("H"):
-        continue
+        fp.Reference().SetVisible(False); continue
     fp.Reference().SetVisible(False)
+    if ref in ("J16", "J17"):                           # spare rows: no outline, it would crowd the pin labels
+        for g in list(fp.GraphicalItems()):
+            if g.GetLayer() == pcbnew.F_SilkS: fp.Remove(g)
     if ref in ("J14", "J15", "J16", "J17"):
         continue                                        # labelled below
     if lib.startswith("TerminalBlock"):
@@ -286,8 +289,7 @@ for ref, val, lib_id, fp_id, pnets, _sp, (bx, by), rot in PARTS:
     elif lib == "Capacitor_THT":
         text("470uF", bx + 1.75, by + 5.4, 1.0)
     elif lib == "Connector_IDC":
-        text("HUB75 OUT", bx + 1.27, by + 20.2, 1.0)
-        text("TO PANEL 1", bx + 1.27, by + 21.6, 1.0)
+        text("HUB75 OUT", bx + 1.27, by + 24.6, 1.0)      # under the box header's outline (ribbon to panel 1)
     elif rot == 90:
         text(val, bx + (npads - 1) * 1.27, by + 4.6, 1.0)
     else:
@@ -296,20 +298,20 @@ for ref, val, lib_id, fp_id, pnets, _sp, (bx, by), rot in PARTS:
         if rot == 90: text(pl, bx + i * 2.54, by + 2.5)
         else:         text(pl, bx - 2.0, by + i * 2.54, just="right")
 
-# Teensy pin labels between each socket row and its spare row, panel pins underlined
+# Teensy pin labels between each socket row and its spare row, panel pins marked
 for row_y, lbls, ly in ((ROW_T, TOP_LBL, ROW_T - 2.0), (ROW_B, BOT_LBL, ROW_B + 2.0)):
     for i, pl in enumerate(lbls):
         x = TX + i * 2.54
         text(pl, x, ly)
         if pl in PANEL_PINS:
-            uy = ly + 0.6
+            uy = ly + (0.6 if row_y == ROW_B else -0.6)   # line on the side away from the socket
             silk_line(x - 0.9, uy, x + 0.9, uy, 0.12)
 text("TEENSY 4.0", TX + 16.5, (ROW_T + ROW_B) / 2 - 1.5, 1.4)
 text("USB THIS END", TX + 16.5, (ROW_T + ROW_B) / 2 + 1.0, 1.0)
 silk_line(TX + 9.6, (ROW_T + ROW_B) / 2 + 1.0, TX + 7.0, (ROW_T + ROW_B) / 2 + 1.0)      # arrow toward the USB end
 silk_line(TX + 7.0, (ROW_T + ROW_B) / 2 + 1.0, TX + 7.8, (ROW_T + ROW_B) / 2 + 0.4)
 silk_line(TX + 7.0, (ROW_T + ROW_B) / 2 + 1.0, TX + 7.8, (ROW_T + ROW_B) / 2 + 1.6)
-text("UNDERLINED = PANEL PIN", TX + 16.5, (ROW_T + ROW_B) / 2 + 3.4, 0.8)
+text("LINED = PANEL PIN", TX + 16.5, (ROW_T + ROW_B) / 2 + 3.4, 0.8)
 
 # outline
 def seg(x0, y0, x1, y1):
@@ -324,7 +326,7 @@ board.Save(f"{NAME}.kicad_pcb")
 
 pro = {"meta": {"filename": f"{NAME}.kicad_pro", "version": 1},
        "net_settings": {"classes": [{"name": "Default", "track_width": 0.25, "clearance": 0.2, "via_diameter": 0.7, "via_drill": 0.35},
-                                    {"name": "Power", "track_width": 1.5, "clearance": 0.3, "via_diameter": 1.2, "via_drill": 0.6},
+                                    {"name": "Power", "track_width": 1.5, "clearance": 0.2, "via_diameter": 1.2, "via_drill": 0.6},
                                     {"name": "Logic5V", "track_width": 0.4, "clearance": 0.2, "via_diameter": 0.8, "via_drill": 0.4}],
                         "netclass_patterns": [{"netclass": "Power", "pattern": "/+5V"}, {"netclass": "Power", "pattern": "/GND"},
                                               {"netclass": "Logic5V", "pattern": "/VIN"}, {"netclass": "Logic5V", "pattern": "/+3V3"}],

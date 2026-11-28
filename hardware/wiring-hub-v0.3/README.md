@@ -27,7 +27,7 @@ exactly one net here, with 0 mismatches.
 
 * **Teensy 4.0 sockets** (J14, J15). The USB end faces the left edge.
 * **Spare rows** (J16, J17): every Teensy pin is repeated beside its socket row, like the shield's
-  expansion rows. Pins the panel uses (2, 3, 6, 7, 9, 10, 11, 12, 13) are underlined.
+  expansion rows. Pins the panel uses (2, 3, 6, 7, 9, 10, 11, 12, 13) have a short line by their label.
   Free pins: 8, 17, 20, 21, 22, 23. (0, 1, 4, 5, 14, 15, 16, 18, 19 are free too but
   already run to the receiver, mic, boop, button and I2C headers.)
 * **HUB75 OUT** (J18): a keyed 2x8 box header. Your ribbon cable goes here and on to Panel 1.
@@ -52,12 +52,15 @@ You solder the through-hole parts yourself: 2x 1x14 female sockets, 2x 1x14 male
 
 ## Checks run
 
-0 unconnected pads, 0 clearance problems (0.2 mm), closest copper to the edge 1.9 mm,
-schematic and board netlists match, all silkscreen text at least 0.8 mm tall.
+KiCad's own DRC: 0 errors, 0 unconnected pads (all clearances 0.2 mm, including power and ground).
+Schematic and board netlists match, and all silkscreen text is at least 0.8 mm tall.
 Expect KiCad 10's usual "footprint does not match library" warnings; they are harmless.
+
+The ground pours use thermal spokes on through-hole pads and solid connections on the small
+surface-mount pads, and remove any copper islands.
 
 ## Files
 
 `make_hub.py` builds the schematic and board, `route.py` lays the +5V bus and autoroutes the rest
-with Freerouting 2.1, and `stitch.py` adds a via to any ground pin the pour can't reach.
+with Freerouting 2.1, and `stitch.py` adds vias so every ground pin and every scrap of ground pour joins the main pour.
 `check_connections.py` and `check_clearance.py` are the checks above.

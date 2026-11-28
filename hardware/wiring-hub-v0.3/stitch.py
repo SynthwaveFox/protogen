@@ -78,3 +78,71 @@ for lab in todo:
 pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.BuildConnectivity()
 print("unrouted", b.GetConnectivity().GetUnconnectedCount(True))
 b.Save("WiringHub.kicad_pcb")
+
+# ---- second pass: tie every small GND pour island to the other side with a via ----
+# (KiCad 10 flags a pad whose thermal spokes only reach an island cut off from the main pour)
+VIA_R = mm(VIA_D / 2)
+def islands(layer):
+    for z in b.Zones():
+        if z.GetIsRuleArea() or not z.IsOnLayer(layer): continue
+        fp = z.GetFilledPolysList(layer)
+        outs = []
+        for k in range(fp.OutlineCount()):
+            isl = pcbnew.SHAPE_POLY_SET(); isl.AddOutline(fp.Outline(k))
+            for h in range(fp.HoleCount(k)): isl.AddHole(fp.Hole(k, h))
+            outs.append(isl)
+        return sorted(outs, key=lambda s: -s.Area())
+added = 0
+for layer, other in ((pcbnew.F_Cu, pcbnew.B_Cu), (pcbnew.B_Cu, pcbnew.F_Cu)):
+    isl = islands(layer); main_other = islands(other)[0]
+    for small in isl[1:]:
+        bbx = small.BBox(); placed = False
+        step = mm(0.25)
+        for x in range(bbx.GetLeft(), bbx.GetRight(), step):
+            for y in range(bbx.GetTop(), bbx.GetBottom(), step):
+                c = pcbnew.SHAPE_CIRCLE(pcbnew.VECTOR2I(x, y), VIA_R + mm(0.05))
+                ok = True
+                for poly in (small, main_other):
+                    # the whole via must sit inside the copper on both sides
+                    if not poly.Contains(pcbnew.VECTOR2I(x, y)): ok = False; break
+                    for a in range(8):
+                        px = int(x + (VIA_R + mm(0.05)) * math.cos(a * math.pi / 4)); py = int(y + (VIA_R + mm(0.05)) * math.sin(a * math.pi / 4))
+                        if not poly.Contains(pcbnew.VECTOR2I(px, py)): ok = False; break
+                    if not ok: break
+                if ok:
+                    v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(x, y)); v.SetWidth(mm(VIA_D)); v.SetDrill(mm(VIA_H)); v.SetNet(GND)
+                    b.Add(v); placed = True; added += 1
+                    print(f"  island via at {pcbnew.ToMM(x):.2f},{pcbnew.ToMM(y):.2f} ({'top' if layer == pcbnew.F_Cu else 'bottom'} island, area {small.Area() / 1e12:.1f} mm2)")
+                    break
+            if placed: break
+if added:
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    b.Save("WiringHub.kicad_pcb")
+print("island vias added:", added)
+
+# ---- third pass: an extra via beside pads KiCad 10 reports as "thermal connected to isolated island" ----
+# KiCad 10 fills the pour slightly differently from KiCad 7; the pocket around these pads only
+# reached the main pour through a thin neck there. A via inside the pocket ties it to the bottom pour.
+NEAR_VIA = ["J10.7"]
+def fill_poly(layer):
+    for z in b.Zones():
+        if not z.GetIsRuleArea() and z.IsOnLayer(layer): return z.GetFilledPolysList(layer)
+for lab in NEAR_VIA:
+    ref, num = lab.split(".")
+    pc = b.FindFootprintByReference(ref).FindPadByNumber(num).GetPosition()
+    F, B = fill_poly(pcbnew.F_Cu), fill_poly(pcbnew.B_Cu)
+    best = None
+    for r in [x * 0.1 for x in range(14, 40)]:
+        for k in range(36):
+            a = 2 * math.pi * k / 36
+            x, y = int(pc.x + mm(r) * math.cos(a)), int(pc.y + mm(r) * math.sin(a))
+            ring = [pcbnew.VECTOR2I(int(x + (VIA_R + mm(0.05)) * math.cos(t * math.pi / 4)), int(y + (VIA_R + mm(0.05)) * math.sin(t * math.pi / 4))) for t in range(8)]
+            if all(F.Contains(p) and B.Contains(p) for p in ring + [pcbnew.VECTOR2I(x, y)]):
+                best = (x, y); break
+        if best: break
+    if best:
+        v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(*best)); v.SetWidth(mm(VIA_D)); v.SetDrill(mm(VIA_H)); v.SetNet(GND); b.Add(v)
+        print(f"  {lab}: pocket via at {pcbnew.ToMM(best[0]):.2f},{pcbnew.ToMM(best[1]):.2f}")
+    else:
+        print("  no room for a pocket via by", lab)
+pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save("WiringHub.kicad_pcb")
